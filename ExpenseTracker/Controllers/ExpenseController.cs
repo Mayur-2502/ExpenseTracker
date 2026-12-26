@@ -7,17 +7,18 @@ namespace ExpenseTracker.Controllers
     public class ExpenseController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IConfiguration _config;
 
-        public ExpenseController(AppDbContext context)
-        {
-            _context = context;
-        }
+        //public ExpenseController(AppDbContext context)
+        //{
+        //    _context = context;
+        //}
 
-        public IActionResult Index()
-        {
-            var expenses = _context.Expenses.ToList();
-            return View(expenses);
-        }
+        //public IActionResult Index()
+        //{
+        //    var expenses = _context.Expenses.ToList();
+        //    return View(expenses);
+        //}
 
         public IActionResult Create()
         {
@@ -110,6 +111,42 @@ namespace ExpenseTracker.Controllers
             ViewBag.Totals = data.Select(x => x.Total).ToList();
 
             return View();
+        }
+
+
+
+        public ExpenseController(AppDbContext context, IConfiguration config)
+        {
+            _context = context;
+            _config = config;
+        }
+
+        public IActionResult Index(string? search, string? category)
+        {
+            var expenses = _context.Expenses.ToList();
+            var today = DateTime.Today;
+
+            decimal monthTotal = expenses
+                .Where(e => e.Date.Month == today.Month && e.Date.Year == today.Year)
+                .Sum(e => e.Amount);
+
+            ViewBag.MonthTotal = monthTotal;
+            ViewBag.Budget = _config.GetValue<decimal>("MonthlyBudget");
+
+            var filtered = expenses.AsEnumerable();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                filtered = filtered.Where(e => e.Title.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }   // search cha if ithe sampla
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                filtered = filtered.Where(e => e.Category == category);
+            }
+
+            return View(filtered.ToList());
+            //return View(expenses);
         }
     }
 }
