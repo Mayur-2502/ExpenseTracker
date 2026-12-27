@@ -4,7 +4,10 @@ namespace ExpenseTracker.Models
 {
     public class Expense
     {
+        
         public int Id { get; set; }
+
+        public string? UserId { get; set; }
 
         [Required(ErrorMessage = "Please enter a title")]
         public string Title { get; set; } = string.Empty;

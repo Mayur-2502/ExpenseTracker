@@ -2,12 +2,14 @@
 using ExpenseTracker.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace ExpenseTracker.Controllers
 {
     [Authorize]
     public class ExpenseController : Controller
     {
+        private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
 
@@ -125,7 +127,8 @@ namespace ExpenseTracker.Controllers
 
         public IActionResult Index(string? search, string? category)
         {
-            var expenses = _context.Expenses.ToList();
+            //var expenses = _context.Expenses.ToList();
+            var expenses = _context.Expenses.Where(e => e.UserId == UserId).ToList();
             var today = DateTime.Today;
 
             decimal monthTotal = expenses
