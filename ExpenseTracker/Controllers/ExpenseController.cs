@@ -38,6 +38,7 @@ namespace ExpenseTracker.Controllers
                 return View(expense);
             }
 
+            expense.UserId = UserId;         
             _context.Expenses.Add(expense);
             _context.SaveChanges();
 
@@ -65,6 +66,12 @@ namespace ExpenseTracker.Controllers
                 return View(expense);
             }
 
+            if (!_context.Expenses.Any(e => e.Id == expense.Id && e.UserId == UserId))
+            {
+                return NotFound();   // ha kharch tuza nahi
+            }
+
+            expense.UserId = UserId;          // hi line rahili hoti
             _context.Expenses.Update(expense);
             _context.SaveChanges();
 
